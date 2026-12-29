@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: #f7f6f1;
+  color: #1c241e;
+  overflow-x: hidden;
+}
+
+/* High-visibility WCAG AA focus rings for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid #b45309;
+  outline-offset: 2px;
+}
+
+/* Smooth print stylesheet for agronomist/input-dealer sharing */
+@media print {
+  header,
+  .no-print,
+  nav,
+  button.no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-full {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

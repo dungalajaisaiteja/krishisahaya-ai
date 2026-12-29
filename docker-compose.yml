@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: krishisahaya-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: krishi
+      POSTGRES_PASSWORD: krishi_dev_password
+      POSTGRES_DB: krishisahaya
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/db/migrations/0001_initial.sql:/docker-entrypoint-initdb.d/0001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krishi -d krishisahaya"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: krishisahaya-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: krishisahaya-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://krishi:krishi_dev_password@postgres:5432/krishisahaya
+      REDIS_URL: redis://redis:6379
+      USE_LOCAL_STORE: "false"
+      UPLOAD_DIR: /app/.data/uploads
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      WEATHER_PROVIDER: ${WEATHER_PROVIDER:-open-meteo}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      MANDI_API_KEY: ${MANDI_API_KEY:-}
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploadsdata:/app/.data/uploads
+
+volumes:
+  pgdata:
+  redisdata:
+  uploadsdata:

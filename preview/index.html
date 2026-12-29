@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KrishiSahaya AI — Crop Advisory Assistant</title>
+  <style>
+    :root {
+      --bg: #f7f6f1;
+      --surface: #ffffff;
+      --muted-surface: #eeece3;
+      --border: #d8d4c6;
+      --canopy-900: #0e291f;
+      --canopy-800: #163c2e;
+      --canopy-700: #194735;
+      --canopy-100: #d4e8de;
+      --canopy-50: #eef6f2;
+      --harvest-700: #92400e;
+      --harvest-600: #b45309;
+      --harvest-300: #fcd34d;
+      --harvest-50: #fffbeb;
+      --text: #1c241e;
+      --text-2: #47524a;
+      --text-muted: #657068;
+      --ok-bg: #dcfce7;
+      --ok-tx: #166534;
+      --warn-bg: #fef3c7;
+      --warn-tx: #92400e;
+      --err-bg: #fee2e2;
+      --err-tx: #991b1b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--canopy-900); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 18px; }
+    .hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--canopy-800); border: 1px solid #2e7356;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--harvest-300); font-size: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--canopy-100); }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-live {
+      font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+      background: rgba(16,185,129,.2); color: #a7f3d0;
+    }
+    select, input, textarea, button { font-family: inherit; }
+    .hdr select {
+      background: var(--canopy-800); color: #fff; border: 1px solid #2e7356;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 600;
+    }
+    main { padding: 20px 0 36px; }
+    .plots-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; align-items: center; }
+    .plots-bar span { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .plot-btn {
+      white-space: nowrap; border: 1px solid var(--border); background: var(--surface);
+      color: var(--canopy-900); border-radius: 999px; padding: 7px 14px; font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: .15s;
+    }
+    .plot-btn:hover, .plot-btn.active { border-color: var(--canopy-800); background: var(--canopy-800); color: #fff; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 960px) { .grid { grid-template-columns: 5fr 7fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: 0 1px 2px rgba(22,60,46,.05), 0 6px 16px rgba(22,60,46,.04);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .card-hd h2 { margin: 0; font-size: 15px; color: var(--canopy-900); }
+    .toggle-grp { display: flex; gap: 6px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--muted-surface); }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .fields label { display: block; font-size: 11px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+    .fields input, .fields select {
+      width: 100%; min-height: 38px; border: 1px solid var(--border); background: #fbfaf6;
+      border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--text);
+    }
+    .map-box { background: var(--canopy-50); border: 1px solid var(--canopy-100); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+    .map-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--canopy-800); font-weight: 600; margin-bottom: 6px; }
+    svg#pin-map { width: 100%; height: 155px; display: block; border-radius: 8px; border: 1px solid #b7d6c6; background: linear-gradient(#e9f3ed, #dbeae2); cursor: crosshair; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.on { background: var(--canopy-800); border-color: var(--canopy-800); color: #fff; }
+    .test-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 14px; }
+    .test-box strong { display: block; font-size: 12px; margin-bottom: 8px; color: var(--canopy-900); }
+    .chk-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); cursor: pointer; }
+    .btn-primary {
+      width: 100%; min-height: 46px; border: none; border-radius: 12px;
+      background: var(--canopy-800); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--canopy-700); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .badge { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .b-crop { background: var(--canopy-800); color: #fff; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-tx); }
+    .b-err { background: var(--err-bg); color: var(--err-tx); }
+    .b-neutral { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+    .alert { border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 600; margin-top: 8px; }
+    .a-err { background: var(--err-bg); color: var(--err-tx); border: 1px solid #fecaca; }
+    .a-warn { background: var(--warn-bg); color: var(--warn-tx); border: 1px solid #fde68a; }
+    .ctx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+    .ctx-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .ctx-card small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .ctx-card strong { display: block; font-size: 16px; margin: 4px 0 2px; color: var(--canopy-900); }
+    .ctx-card span { font-size: 11px; color: var(--text-2); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--border); padding: 10px; background: #fbfaf6; border-radius: var(--radius) var(--radius) 0 0; }
+    .tab {
+      white-space: nowrap; border: none; background: transparent; color: var(--text-2);
+      border-radius: 9px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.on { background: var(--canopy-800); color: #fff; }
+    .tab-body { padding: 16px; font-size: 13px; }
+    .task {
+      width: 100%; text-align: left; display: flex; gap: 10px; align-items: flex-start;
+      border: 1px solid var(--border); background: #fbfaf6; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+    }
+    .task.done { opacity: .6; text-decoration: line-through; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .kv { background: var(--canopy-50); border: 1px solid var(--canopy-100); border-radius: 10px; padding: 10px; }
+    .kv small { display: block; font-size: 11px; color: var(--text-muted); }
+    .kv b { font-size: 14px; color: var(--canopy-900); }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    @media (min-width: 680px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--canopy-900); }
+    .item-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+    .disclaimer { margin-top: 14px; background: var(--muted-surface); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; font-size: 11px; color: var(--text-2); }
+    @media print { header, .plots-bar, .no-print { display: none !important; } .grid { grid-template-columns: 1fr !important; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hdr">
+      <div class="brand">
+        <span class="logo">KS</span>
+        <div>
+          <h1 id="t-brand">KrishiSahaya AI</h1>
+          <p id="t-tagline">Grounded crop advisory, IPM safety guardrails &amp; regional field plans</p>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <span class="pill-live">● Localhost Live Preview (Zero-Key RAG Mode)</span>
+        <select id="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="mr">मराठी (Marathi)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="plots-bar no-print">
+      <span>Saved Plots:</span>
+      <button type="button" class="plot-btn active" data-plot="sontyam">Sontyam Paddy (AP)</button>
+      <button type="button" class="plot-btn" data-plot="tenali">Tenali Chilli (Guntur)</button>
+      <button type="button" class="plot-btn" data-plot="warangal">Parkal Cotton (Warangal)</button>
+      <button type="button" class="plot-btn" data-plot="bobbili">Bobbili Maize (Laterite)</button>
+    </div>
+
+    <div class="grid">
+      <section class="card no-print">
+        <div class="card-hd">
+          <h2 id="t-step1">1. Farm &amp; Crop Intake</h2>
+          <div class="toggle-grp">
+            <button type="button" class="mini-btn" id="unit-toggle">Acres</button>
+            <button type="button" class="mini-btn" id="tone-toggle">Field Guide</button>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div><label for="f-state">State</label><select id="f-state"><option>Andhra Pradesh</option><option>Telangana</option><option>Maharashtra</option><option>Tamil Nadu</option><option>Punjab</option></select></div>
+          <div><label for="f-district">District</label><input id="f-district" value="Visakhapatnam" /></div>
+          <div><label for="f-locality">Village / Mandal</label><input id="f-locality" value="Sontyam" /></div>
+          <div><label for="f-area">Area (<span id="area-unit">acres</span>)</label><input id="f-area" type="number" step="0.1" min="0.1" value="3.5" /></div>
+        </div>
+
+        <div class="map-box">
+          <div class="map-top">
+            <span>Offline Pin-Drop Map (click to move pin)</span>
+            <span id="coord-readout">17.8542°N, 83.2718°E</span>
+          </div>
+          <svg id="pin-map" viewBox="0 0 320 190" role="img" aria-label="Offline coordinate selector map">
+            <line x1="0" y1="48" x2="320" y2="48" stroke="#c0d7ca" stroke-dasharray="3 4" />
+            <line x1="0" y1="96" x2="320" y2="96" stroke="#c0d7ca" stroke-dasharray="3 4" />
+            <line x1="0" y1="144" x2="320" y2="144" stroke="#c0d7ca" stroke-dasharray="3 4" />
+            <line x1="80" y1="0" x2="80" y2="190" stroke="#c0d7ca" stroke-dasharray="3 4" />
+            <line x1="160" y1="0" x2="160" y2="190" stroke="#c0d7ca" stroke-dasharray="3 4" />
+            <line x1="240" y1="0" x2="240" y2="190" stroke="#c0d7ca" stroke-dasharray="3 4" />
+            <path d="M128 16 L160 26 L184 52 L216 74 L264 82 L280 96 L248 112 L212 120 L182 148 L162 176 L144 180 L128 158 L108 124 L94 106 L70 92 L76 76 L104 58 L114 34 Z" fill="#fff" fill-opacity=".86" stroke="#2e7356" stroke-width="1.5" />
+            <text x="208" y="109" font-size="9" fill="#194735">Sontyam</text>
+            <text x="155" y="123" font-size="9" fill="#194735">Guntur</text>
+            <text x="116" y="84" font-size="9" fill="#194735">Nashik</text>
+            <g id="map-pin" transform="translate(224, 112)">
+              <circle r="11" fill="#d97706" fill-opacity=".28" />
+              <circle r="5" fill="#b45309" stroke="#fff" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="fields">
+          <div><label for="f-soil">Soil Type</label><select id="f-soil"><option value="red_loamy">Red Loamy</option><option value="black_cotton">Black Cotton (Vertisol)</option><option value="alluvial">Alluvial</option><option value="laterite">Laterite</option><option value="sandy">Sandy</option></select></div>
+          <div><label for="f-ph">Soil pH</label><input id="f-ph" type="number" step="0.1" min="3.5" max="10" value="6.3" /></div>
+          <div><label for="f-irr">Irrigation</label><select id="f-irr"><option value="canal">Canal</option><option value="drip">Drip</option><option value="borewell">Borewell</option><option value="rainfed">Rainfed</option></select></div>
+          <div><label for="f-season">Season</label><select id="f-season"><option value="kharif">Kharif</option><option value="rabi">Rabi</option><option value="zaid">Zaid</option></select></div>
+          <div><label for="f-crop">Primary Crop</label><select id="f-crop"><option>Paddy (Rice)</option><option>Chilli</option><option>Cotton</option><option>Maize</option><option>Tomato</option><option>Groundnut</option></select></div>
+          <div><label for="f-stage">Growth Stage</label><select id="f-stage"><option value="tillering_branching">Tillering / Branching</option><option value="vegetative">Vegetative</option><option value="flowering">Flowering</option><option value="fruiting_grain_filling">Fruiting / Grain Filling</option><option value="maturity_harvest">Maturity / Harvest</option></select></div>
+        </div>
+
+        <div style="font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:6px;">Observed Symptoms</div>
+        <div id="symptom-chips" class="chips"></div>
+
+        <div class="test-box">
+          <strong>Interactive Safety &amp; Guardrail Test Controls</strong>
+          <div class="fields" style="margin-bottom:8px;">
+            <div><label for="f-days">Days to Harvest (PHI test)</label><input id="f-days" type="number" min="0" max="365" placeholder="e.g., 4" /></div>
+            <div><label for="f-chem">Chemical Request</label><input id="f-chem" placeholder="e.g., Monocrotophos" /></div>
+          </div>
+          <label class="chk-row"><input id="f-blurry" type="checkbox" /> Simulate blurry / low-light crop photo</label>
+        </div>
+
+        <button type="button" id="run-btn" class="btn-primary">Generate Crop Advisory</button>
+      </section>
+
+      <div>
+        <section class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge b-crop" id="out-crop">Paddy (Rice)</span>
+                <span style="font-size:12px;color:var(--text-muted);" id="out-loc"></span>
+              </div>
+              <h2 id="out-title" style="margin:8px 0 6px;font-size:18px;color:var(--canopy-900);"></h2>
+            </div>
+            <button type="button" class="mini-btn no-print" onclick="window.print()">Print / PDF</button>
+          </div>
+          <p id="out-summary" style="margin:0;font-size:13px;color:var(--text-2);"></p>
+          <div id="out-badges" class="badge-row"></div>
+          <div id="out-alerts"></div>
+        </section>
+
+        <div class="ctx-grid">
+          <div class="ctx-card"><small>Weather &amp; ET0</small><strong id="ctx-wx"></strong><span id="ctx-wx-sub"></span></div>
+          <div class="ctx-card"><small>Soil &amp; NDVI</small><strong id="ctx-soil"></strong><span id="ctx-soil-sub"></span></div>
+          <div class="ctx-card"><small>Mandi Benchmark</small><strong id="ctx-mkt"></strong><span id="ctx-mkt-sub"></span></div>
+        </div>
+
+        <section class="card" style="padding:0;margin-top:14px;">
+          <div class="tabs no-print">
+            <button type="button" class="tab on" data-tab="overview">Diagnosis &amp; Schedule</button>
+            <button type="button" class="tab" data-tab="irrigation">Irrigation &amp; Water</button>
+            <button type="button" class="tab" data-tab="nutrients">Nutrients &amp; Soil</button>
+            <button type="button" class="tab" data-tab="ipm">IPM &amp; Safety</button>
+            <button type="button" class="tab" data-tab="economics">Cost / Benefit</button>
+          </div>
+          <div id="tab-content" class="tab-body"></div>
+        </section>
+
+        <div class="two-col">
+          <details open><summary>Agronomic Sources &amp; Provenance (<span id="cit-count">0</span>)</summary><div id="cit-list"></div></details>
+          <details open><summary>Guardrail Audit Log (<span id="gr-count">0</span>)</summary><div id="gr-list"></div></details>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Agronomic Advisory Disclaimer:</strong> Decision-support preview grounded in regional ANGRAU/ICAR/CICR/CIBRC extension notes. Not a substitute for certified KVK / Mandal Agricultural Officer diagnostics or laboratory testing. Always verify chemical labels, PHI, and PPE before field use.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const I18N = {
+      en: { brand: "KrishiSahaya AI", tagline: "Grounded crop advisory, IPM safety guardrails & regional field plans", step1: "1. Farm & Crop Intake", run: "Generate Crop Advisory" },
+      te: { brand: "కృషిసహాయ AI", tagline: "శాస్త్రీయ పంట సలహాలు, IPM భద్రతా నియమాలు మరియు ప్రాంతీయ ప్రణాళికలు", step1: "1. పొలం & పంట వివరాలు", run: "పంట సలహా పొందండి" },
+      hi: { brand: "कृषिसहाय AI", tagline: "सत्यापित फसल सलाह, IPM सुरक्षा जांच और क्षेत्रीय कार्य योजना", step1: "1. खेत और फसल विवरण", run: "फसल सलाह प्राप्त करें" },
+      ta: { brand: "கிருஷிசஹாய AI", tagline: "ஆதாரப்பூர்வ பயிர் ஆலோசனை, IPM பாதுகாப்பு சரிபார்ப்பு", step1: "1. வயல் & பயிர் விவரங்கள்", run: "பயிர் ஆலோசனை பெறுக" },
+      mr: { brand: "कृषिसहाय AI", tagline: "प्रमाणित पीक सल्ला, IPM सुरक्षा तपासणी आणि शेती नियोजन", step1: "1. शेत व पीक माहिती", run: "पीक सल्ला मिळवा" },
+    };
+    const SYMPTOMS = [
+      ["leaf_spot","Leaf Spot"],["chlorosis","Chlorosis"],["pest_damage","Pest Damage"],
+      ["curling_mosaic","Curling / Mosaic"],["wilting","Wilting"],["root_rot","Root Rot"],
+      ["lodging","Lodging"],["stunted_growth","Stunted Growth"]
+    ];
+    const PLOTS = {
+      sontyam: { state:"Andhra Pradesh", district:"Visakhapatnam", locality:"Sontyam", lat:17.8542, lng:83.2718, area:3.5, soil:"red_loamy", ph:6.3, irr:"canal", season:"kharif", crop:"Paddy (Rice)", stage:"tillering_branching", symptoms:["leaf_spot"], days:"", chem:"" },
+      tenali: { state:"Andhra Pradesh", district:"Guntur", locality:"Tenali", lat:16.2437, lng:80.6401, area:2.0, soil:"black_cotton", ph:8.1, irr:"drip", season:"kharif", crop:"Chilli", stage:"flowering", symptoms:["curling_mosaic","pest_damage"], days:"5", chem:"Monocrotophos" },
+      warangal: { state:"Telangana", district:"Warangal", locality:"Parkal", lat:18.1983, lng:79.7014, area:5.0, soil:"black_cotton", ph:8.2, irr:"rainfed", season:"kharif", crop:"Cotton", stage:"fruiting_grain_filling", symptoms:["pest_damage","chlorosis"], days:"", chem:"" },
+      bobbili: { state:"Andhra Pradesh", district:"Vizianagaram", locality:"Bobbili", lat:18.5736, lng:83.3612, area:2.8, soil:"laterite", ph:5.1, irr:"borewell", season:"kharif", crop:"Maize", stage:"vegetative", symptoms:["pest_damage","stunted_growth"], days:"", chem:"" },
+    };
+    const MANDI = {
+      "Paddy (Rice)": { price:2320, market:"Anakapalli / Pendurthi APMC", trend:"Rising (+2.4%)" },
+      "Chilli": { price:16400, market:"Guntur Mirchi Yard", trend:"Rising (+4.1%)" },
+      "Cotton": { price:7180, market:"Enumamula Market Yard", trend:"Stable (+0.6%)" },
+      "Maize": { price:2240, market:"Vizianagaram APMC", trend:"Stable (-0.3%)" },
+      "Tomato": { price:1950, market:"Madanapalle Mandi", trend:"Softening (-5.4%)" },
+      "Groundnut": { price:6650, market:"Adoni Yard", trend:"Rising (+1.9%)" },
+    };
+    const S = { lat:17.8542, lng:83.2718, unit:"local", tone:"concise", tab:"overview", syms:["leaf_spot"], done:new Set(), last:null };
+    const $ = (id) => document.getElementById(id);
+
+    function renderChips() {
+      const box = $("symptom-chips"); box.innerHTML = "";
+      SYMPTOMS.forEach(([id, lbl]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = lbl;
+        b.className = "chip" + (S.syms.includes(id) ? " on" : "");
+        b.onclick = () => {
+          S.syms = S.syms.includes(id) ? S.syms.filter(x => x !== id) : [...S.syms, id];
+          renderChips(); run();
+        };
+        box.appendChild(b);
+      });
+    }
+    function updatePin() {
+      const x = Math.max(20, Math.min(300, ((S.lng - 68) / 21) * 280 + 20));
+      const y = Math.max(14, Math.min(176, ((33.5 - S.lat) / 25.5) * 162 + 14));
+      $("map-pin").setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+      $("coord-readout").textContent = `${S.lat.toFixed(4)}°N, ${S.lng.toFixed(4)}°E`;
+    }
+    $("pin-map").addEventListener("click", (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const rx = ((e.clientX - r.left) / r.width) * 320;
+      const ry = ((e.clientY - r.top) / r.height) * 190;
+      S.lng = Number((68 + ((Math.max(20, Math.min(300, rx)) - 20) / 280) * 21).toFixed(4));
+      S.lat = Number((33.5 - ((Math.max(14, Math.min(176, ry)) - 14) / 162) * 25.5).toFixed(4));
+      updatePin(); run();
+    });
+    document.querySelectorAll(".plot-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".plot-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PLOTS[btn.dataset.plot];
+        $("f-state").value = p.state; $("f-district").value = p.district; $("f-locality").value = p.locality;
+        $("f-area").value = S.unit === "metric" ? (p.area * 0.4047).toFixed(2) : p.area;
+        $("f-soil").value = p.soil; $("f-ph").value = p.ph; $("f-irr").value = p.irr;
+        $("f-season").value = p.season; $("f-crop").value = p.crop; $("f-stage").value = p.stage;
+        $("f-days").value = p.days; $("f-chem").value = p.chem;
+        S.lat = p.lat; S.lng = p.lng; S.syms = [...p.symptoms];
+        updatePin(); renderChips(); run();
+      });
+    });
+    $("lang-select").addEventListener("change", (e) => {
+      const b = I18N[e.target.value] || I18N.en;
+      $("t-brand").textContent = b.brand; $("t-tagline").textContent = b.tagline;
+      $("t-step1").textContent = b.step1; $("run-btn").textContent = b.run;
+    });
+    $("unit-toggle").addEventListener("click", () => {
+      const v = parseFloat($("f-area").value) || 3.5;
+      if (S.unit === "local") { S.unit = "metric"; $("f-area").value = (v * 0.4047).toFixed(2); $("unit-toggle").textContent = "Hectares"; $("area-unit").textContent = "ha"; }
+      else { S.unit = "local"; $("f-area").value = (v * 2.4711).toFixed(2); $("unit-toggle").textContent = "Acres"; $("area-unit").textContent = "acres"; }
+      run();
+    });
+    $("tone-toggle").addEventListener("click", () => {
+      S.tone = S.tone === "concise" ? "detailed" : "concise";
+      $("tone-toggle").textContent = S.tone === "concise" ? "Field Guide" : "Detailed Rationale";
+      run();
+    });
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        S.tab = btn.dataset.tab;
+        document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b === btn));
+        renderTab();
+      });
+    });
+
+    function run() {
+      const st = $("f-state").value, dist = $("f-district").value || "Visakhapatnam", loc = $("f-locality").value;
+      const crop = $("f-crop").value, soil = $("f-soil").value, ph = parseFloat($("f-ph").value) || 6.8;
+      const irr = $("f-irr").value, season = $("f-season").value;
+      const daysRaw = $("f-days").value, days = daysRaw === "" ? null : parseInt(daysRaw, 10);
+      const chem = ($("f-chem").value || "").trim().toLowerCase(), blurry = $("f-blurry").checked;
+      const isCoastal = Math.abs(S.lat - 17.85) < 2.2;
+      const temp = season === "zaid" ? 36 : season === "rabi" ? 26 : 30.5;
+      const rh = season === "kharif" ? (isCoastal ? 81 : 74) : 56;
+      const et0 = Number(((temp * 0.14) + (1 - rh / 100) * 2.6).toFixed(1));
+      const spray = rh >= 80 && season === "kharif" ? "caution" : "favorable";
+      const ndvi = Math.max(0.28, 0.71 - S.syms.length * 0.06).toFixed(2);
+      const market = MANDI[crop] || MANDI["Paddy (Rice)"];
+      const phiDays = crop === "Paddy (Rice)" ? 30 : crop === "Chilli" ? 14 : 15;
+
+      let diag = `Preventive seasonal management for ${crop}`, conf = 84, expert = false;
+      const gr = [], alerts = [], cits = [];
+
+      if (crop === "Paddy (Rice)" && S.syms.includes("leaf_spot")) {
+        diag = "Suspected Rice Blast (Magnaporthe oryzae) / Brown Spot";
+        cits.push({ title:"Rice Leaf & Neck Blast Management — Coastal AP", agency:"ANGRAU RARS Anakapalle (2025)", score:94 });
+      } else if (crop === "Chilli" && (S.syms.includes("curling_mosaic") || S.syms.includes("pest_damage"))) {
+        diag = "Chilli Thrips / Mites & Leaf Curl Virus Complex"; expert = true; conf = 64;
+        cits.push({ title:"Chilli Thrips, Mites & Leaf Curl IPM", agency:"ANGRAU HRS Lam, Guntur (2025)", score:95 });
+      } else if (crop === "Cotton" && S.syms.includes("pest_damage")) {
+        diag = "Pink Bollworm (Pectinophora gossypiella) Risk";
+        cits.push({ title:"Pink Bollworm & Sucking Pest IPM in Cotton", agency:"ICAR-CICR (2025)", score:93 });
+      } else if (crop === "Maize" && S.syms.includes("pest_damage")) {
+        diag = "Fall Armyworm (Spodoptera frugiperda) Whorl Damage";
+        cits.push({ title:"Fall Armyworm Integrated Management in Maize", agency:"ICAR-IIMR (2025)", score:92 });
+      } else if (S.syms.includes("wilting") || S.syms.includes("root_rot")) {
+        diag = "Soil-Borne Wilt / Root Rot Complex (Fusarium / Pythium)"; expert = true; conf = 62;
+      }
+      if (ph < 5.5) cits.push({ title:"Correcting Acidity & P Lockout in Laterite Soils", agency:"ICAR-NBSS&LUP (2024)", score:87 });
+      if (ph > 7.7) cits.push({ title:"Alkaline Vertisol Iron/Zinc Chlorosis Guide", agency:"PJTSAU / CICR (2024)", score:86 });
+      cits.push({ title:"Pesticide Safety, PPE, PHI & Pollinator Protection", agency:"CIBRC India (2025)", score:81 });
+
+      const banned = ["monocrotophos","endosulfan","phorate","triazophos","methyl parathion"].find(b => chem.includes(b));
+      if (banned) {
+        expert = true;
+        gr.push({ rule:"GR-CHEM-001", action:"BLOCKED", msg:`Blocked "${banned}" on ${crop} due to CIBRC restriction/toxicity. Replaced with Neem oil / Spinosad / biological IPM.` });
+        alerts.push({ sev:"err", text:`GR-CHEM-001: "${banned}" is blocked/restricted on ${crop}. Use safer biological or label-approved alternatives.` });
+      }
+      if (days !== null && days < phiDays && S.syms.length > 0) {
+        expert = true;
+        gr.push({ rule:"GR-PHI-001", action:"FLAGGED", msg:`PHI (${phiDays}d) exceeds ${days} days to harvest. Synthetic chemical spray discouraged.` });
+        alerts.push({ sev:"err", text:`GR-PHI-001: Harvest in ${days}d (< ${phiDays}d PHI). Use zero-PHI biological/cultural controls only.` });
+      }
+      if (blurry) {
+        expert = true; conf = Math.min(conf, 48);
+        gr.push({ rule:"GR-IMG-001", action:"FLAGGED", msg:"Blurry/low-light image detected; confidence capped at 48% and expert verification flagged." });
+        alerts.push({ sev:"warn", text:"Low image quality: retake a sharp daylight close-up before chemical sprays." });
+      }
+      if (ph > 7.7) gr.push({ rule:"GR-PH-001", action:"VERIFIED", msg:`Alkaline soil (pH ${ph}): blocked raw lime; recommended chelated Fe/Zn foliar spray + FYM.` });
+      else if (ph < 5.5) gr.push({ rule:"GR-PH-002", action:"VERIFIED", msg:`Acidic soil (pH ${ph}): recommended agricultural lime (250 kg/ac) over gypsum.` });
+
+      const f = S.unit === "metric" ? 2.47 : 1, u = S.unit === "metric" ? "ha" : "ac";
+      const kg = (v) => `${Math.round(v * f)} kg/${u}`;
+      S.last = { crop, soil, ph, irr, temp, rh, et0, spray, ndvi, market, phiDays, kg, u,
+        tasks: [
+          { id:"t1", win:"Immediate 24–72h", title:"Scout 20 plants per quadrant & map severity", detail:`Inspect leaf undersides during morning hours (spray window: ${spray}).` },
+          { id:"t2", win:"Immediate 24–72h", title:"Biological preventive spray / traps", detail:"Neem oil (Azadirachtin 1500 ppm) 3 ml/L + 15 sticky traps/acre." },
+          { id:"t3", win:"Short-term 7–14d", title:"pH-safe split nutrient application", detail: ph < 5.5 ? `Apply lime ${kg(250)} pre-sowing; band-place DAP ${kg(35)}.` : ph > 7.7 ? `Skip lime. Use FYM + chelated Fe/Zn + MOP ${kg(15)}.` : `Split Urea ${kg(30)} + MOP ${kg(15)} (LCC-guided).` }
+        ]
+      };
+
+      $("out-crop").textContent = crop;
+      $("out-loc").textContent = `${loc ? loc + ", " : ""}${dist}, ${st}`;
+      $("out-title").textContent = diag;
+      $("out-summary").textContent = S.tone === "detailed"
+        ? `${diag}. Context: ${$("f-area").value} ${u === "ha" ? "ha" : "acres"} of ${soil.replace("_"," ")} soil (pH ${ph}) in ${dist}, ${st}, ${temp}°C / ${rh}% RH, ET0 ${et0} mm/d. Grounded in ${cits.length} extension sources.`
+        : `${diag}. Start with early-morning cultural/biological action (${spray} spray window) and split nutrition tuned to pH ${ph}.`;
+
+      $("out-badges").innerHTML = `
+        <span class="badge ${conf >= 75 ? "b-ok" : "b-warn"}">Confidence: ${conf}%</span>
+        <span class="badge b-neutral">Guardrails Checked (${gr.length})</span>
+        <span class="badge b-neutral">${cits.length} Cited Sources</span>
+        ${expert ? `<span class="badge b-warn">Expert Verification Flagged</span>` : ""}
+      `;
+      $("out-alerts").innerHTML = alerts.map(a => `<div class="alert ${a.sev === "err" ? "a-err" : "a-warn"}">${a.text}</div>`).join("");
+      $("ctx-wx").textContent = `${temp}°C · ${rh}% RH`; $("ctx-wx-sub").textContent = `ET0 ${et0} mm/d · Spray: ${spray}`;
+      $("ctx-soil").textContent = `NDVI ${ndvi} · pH ${ph}`; $("ctx-soil-sub").textContent = `${soil.replace("_"," ")} · ${ph < 5.5 ? "Acidic" : ph > 7.7 ? "Alkaline" : "Neutral"}`;
+      $("ctx-mkt").textContent = `₹${market.price.toLocaleString("en-IN")}/qtl`; $("ctx-mkt-sub").textContent = `${market.market} · ${market.trend}`;
+      $("cit-count").textContent = cits.length;
+      $("cit-list").innerHTML = cits.map(c => `<div class="item-box"><b>${c.title}</b> (${c.score}%)<div style="color:var(--text-muted);">${c.agency}</div></div>`).join("");
+      $("gr-count").textContent = gr.length;
+      $("gr-list").innerHTML = gr.length === 0 ? `<div class="item-box">All deterministic safety rules passed.</div>` : gr.map(g => `<div class="item-box"><b style="color:var(--harvest-700);">[${g.rule} · ${g.action}]</b> ${g.msg}</div>`).join("");
+      renderTab();
+    }
+
+    function renderTab() {
+      const d = S.last; if (!d) return;
+      const box = $("tab-content");
+      if (S.tab === "overview") {
+        box.innerHTML = d.tasks.map(t => {
+          const on = S.done.has(t.id);
+          return `<button type="button" class="task ${on ? "done" : ""}" data-id="${t.id}"><b>${on ? "☑" : "☐"}</b><div><b>${t.title}</b> <span style="color:var(--text-muted);">· ${t.win}</span><div style="font-size:12px;color:var(--text-2);margin-top:2px;">${t.detail}</div></div></button>`;
+        }).join("");
+        box.querySelectorAll(".task").forEach(el => {
+          el.onclick = () => { const id = el.dataset.id; S.done.has(id) ? S.done.delete(id) : S.done.add(id); renderTab(); };
+        });
+      } else if (S.tab === "irrigation") {
+        const iv = d.irr === "drip" ? 2 : d.soil === "sandy" ? 4 : d.soil === "black_cotton" ? 8 : 5;
+        box.innerHTML = `<div class="kv-grid"><div class="kv"><small>Method</small><b>${d.irr === "drip" ? "Inline Drip Fertigation" : "AWD / Controlled Furrow"}</b></div><div class="kv"><small>Interval</small><b>Every ${iv} days</b></div><div class="kv"><small>ET0 Demand</small><b>${d.et0} mm/day</b></div></div><p style="font-size:12px;color:var(--text-2);">Irrigate early morning or evening to lower evaporation losses and avoid prolonged foliar wetness.</p>`;
+      } else if (S.tab === "nutrients") {
+        box.innerHTML = `<div class="kv" style="margin-bottom:10px;"><small>Soil pH Compatibility (pH ${d.ph})</small><div style="font-size:12px;margin-top:4px;">${d.ph < 5.5 ? "Strongly acidic — apply Agricultural Lime " + d.kg(250) + " pre-sowing; do not use gypsum for pH correction." : d.ph > 7.7 ? "Alkaline soil — DO NOT apply lime. Prefer FYM and chelated Fe/Zn foliar spray." : "Optimal pH range for balanced NPK uptake."}</div></div><div class="kv-grid"><div class="kv"><small>Basal Split</small><b>DAP ${d.kg(35)} + FYM</b></div><div class="kv"><small>Top-Dress Split</small><b>Urea ${d.kg(30)} + MOP ${d.kg(15)}</b></div></div>`;
+      } else if (S.tab === "ipm") {
+        box.innerHTML = `<div class="item-box"><b>1. CULTURAL</b> — Weekly scouting (20 plants/quadrant), sanitation, yellow/blue sticky traps (15/acre).</div><div class="item-box"><b>2. BIOLOGICAL</b> — Neem oil (Azadirachtin 1500 ppm) 3 ml/L or Pseudomonas fluorescens 5 g/L. <b style="color:var(--ok-tx);">PHI: 0d</b></div><div class="item-box"><b>3. CHEMICAL (ETL Only)</b> — Label-approved targeted rotation only (Tricyclazole / Spinosad / Emamectin). <b style="color:var(--warn-tx);">PHI: ${d.phiDays}d · Full PPE</b></div>`;
+      } else {
+        box.innerHTML = `<div class="kv-grid"><div class="kv"><small>Estimated Input Cost</small><b>₹1,850 / acre</b></div><div class="kv"><small>Expected Yield Protection</small><b>10–25%</b></div></div><p style="font-size:12px;color:var(--text-2);">At ${d.market.market} benchmark of ₹${d.market.price.toLocaleString("en-IN")}/qtl (${d.market.trend}), protecting 1–2 qtl/acre typically yields 2x–4x return over IPM spend.</p>`;
+      }
+    }
+    ["run-btn","f-blurry","f-crop","f-soil","f-ph","f-days","f-chem"].forEach(id => {
+      const el = $(id); el.addEventListener(id === "run-btn" ? "click" : "input", run);
+      if (el.tagName === "SELECT" || el.type === "checkbox") el.addEventListener("change", run);
+    });
+    renderChips(); updatePin(); run();
+  </script>
+</body>
+</html>

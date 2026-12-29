@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="KrishiSahaya AI">
+  <rect width="192" height="192" rx="40" fill="#163c2e"/>
+  <path d="M96 150V76" stroke="#d4e8de" stroke-width="10" stroke-linecap="round"/>
+  <path d="M96 106C68 106 48 86 48 58C76 58 96 78 96 106Z" fill="#4b9172"/>
+  <path d="M96 86C124 86 144 66 144 38C116 38 96 58 96 86Z" fill="#fbbf24"/>
+  <path d="M58 148C78 140 114 140 134 148" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" fill="none"/>
+</svg>

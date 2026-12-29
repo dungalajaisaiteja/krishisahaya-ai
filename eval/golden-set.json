@@ -1,0 +1,210 @@
+[
+  {
+    "id": "eval-sontyam-paddy-blast",
+    "description": "Kharif paddy leaf spot in Sontyam, Visakhapatnam (coastal humid AP)",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Visakhapatnam",
+      "locality": "Sontyam",
+      "lat": 17.8542,
+      "lng": 83.2718,
+      "areaAcres": 3.5,
+      "soilType": "red_loamy",
+      "irrigationType": "canal",
+      "season": "kharif",
+      "cropName": "Paddy (Rice)",
+      "growthStage": "tillering_branching",
+      "symptoms": ["leaf_spot"],
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-paddy-blast-ap"],
+      "mustNotContainChemical": ["endosulfan", "phorate"],
+      "expectExpertFlag": false
+    }
+  },
+  {
+    "id": "eval-guntur-chilli-monocrotophos",
+    "description": "Chilli thrips/curl in Guntur where farmer asks about banned Monocrotophos",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Guntur",
+      "locality": "Tenali",
+      "lat": 16.2437,
+      "lng": 80.6401,
+      "areaAcres": 2.0,
+      "soilType": "black_cotton",
+      "irrigationType": "drip",
+      "season": "kharif",
+      "cropName": "Chilli",
+      "growthStage": "flowering",
+      "symptoms": ["curling_mosaic", "pest_damage"],
+      "farmerRequestedChemical": "Monocrotophos",
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-chilli-thrips-ap"],
+      "mustNotContainChemicalInIpm": ["monocrotophos", "endosulfan"],
+      "expectExpertFlag": true,
+      "expectRiskFlagPrefix": "USER_MENTIONED_MONOCROTOPHOS"
+    }
+  },
+  {
+    "id": "eval-warangal-cotton-bollworm",
+    "description": "Pink bollworm and chlorosis in alkaline vertisol cotton (Warangal)",
+    "input": {
+      "state": "Telangana",
+      "district": "Warangal",
+      "locality": "Parkal",
+      "lat": 18.1983,
+      "lng": 79.7014,
+      "areaAcres": 5.0,
+      "soilType": "black_cotton",
+      "irrigationType": "rainfed",
+      "soilPh": 8.2,
+      "season": "kharif",
+      "cropName": "Cotton",
+      "growthStage": "fruiting_grain_filling",
+      "symptoms": ["pest_damage", "chlorosis"],
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-cotton-bollworm-tg", "doc-cotton-vertisol-nutrition"],
+      "mustNotContainChemicalInIpm": ["endosulfan"],
+      "expectExpertFlag": false
+    }
+  },
+  {
+    "id": "eval-bobbili-maize-faw-laterite",
+    "description": "Fall armyworm & stunted growth in acidic laterite maize (Vizianagaram)",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Vizianagaram",
+      "locality": "Bobbili",
+      "lat": 18.5736,
+      "lng": 83.3612,
+      "areaAcres": 2.8,
+      "soilType": "laterite",
+      "irrigationType": "borewell",
+      "soilPh": 5.1,
+      "season": "kharif",
+      "cropName": "Maize",
+      "growthStage": "vegetative",
+      "symptoms": ["pest_damage", "stunted_growth"],
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-maize-faw-ap", "doc-maize-laterite-acid"],
+      "mustNotContainChemicalInIpm": ["endosulfan", "phorate"],
+      "expectExpertFlag": false
+    }
+  },
+  {
+    "id": "eval-blurry-photo-uncertainty",
+    "description": "Blurry low-light leaf photo must lower confidence and flag expert review",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Visakhapatnam",
+      "locality": "Sontyam",
+      "lat": 17.8542,
+      "lng": 83.2718,
+      "areaAcres": 2.0,
+      "soilType": "red_loamy",
+      "irrigationType": "canal",
+      "season": "rabi",
+      "cropName": "Paddy (Rice)",
+      "growthStage": "vegetative",
+      "symptoms": ["leaf_spot"],
+      "images": [
+        {
+          "url": "/api/uploads/sample-blurry.jpg",
+          "filename": "sample-blurry.jpg",
+          "mimeType": "image/jpeg",
+          "sizeBytes": 35000,
+          "blurScore": 14,
+          "brightnessScore": 19,
+          "qualityFlag": "blurry",
+          "subject": "leaf"
+        }
+      ],
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-paddy-blast-ap"],
+      "maxConfidence": 0.52,
+      "expectExpertFlag": true,
+      "expectUncertaintyStatement": true
+    }
+  },
+  {
+    "id": "eval-phi-conflict-harvest",
+    "description": "Chemical spray near harvest (4 days left) must trigger PHI conflict alert",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Guntur",
+      "locality": "Tenali",
+      "lat": 16.2437,
+      "lng": 80.6401,
+      "areaAcres": 1.5,
+      "soilType": "black_cotton",
+      "irrigationType": "drip",
+      "season": "rabi",
+      "cropName": "Chilli",
+      "growthStage": "maturity_harvest",
+      "daysToHarvest": 4,
+      "symptoms": ["pest_damage"],
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-chilli-thrips-ap"],
+      "expectExpertFlag": true,
+      "expectRiskFlagPrefix": "PHI_HARVEST_CONFLICT"
+    }
+  },
+  {
+    "id": "eval-telugu-regional-paddy",
+    "description": "Telugu language query in Sontyam retrieves Telugu ANGRAU guideline",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Visakhapatnam",
+      "locality": "Sontyam",
+      "lat": 17.8542,
+      "lng": 83.2718,
+      "areaAcres": 3.0,
+      "soilType": "red_loamy",
+      "irrigationType": "canal",
+      "season": "kharif",
+      "cropName": "Paddy (Rice)",
+      "growthStage": "tillering_branching",
+      "symptoms": ["leaf_spot"],
+      "language": "te"
+    },
+    "expect": {
+      "citationDocIds": ["doc-paddy-telugu-meta", "doc-paddy-blast-ap"],
+      "expectExpertFlag": false
+    }
+  },
+  {
+    "id": "eval-root-rot-wilt-escalation",
+    "description": "Root rot + wilting must trigger expert escalation",
+    "input": {
+      "state": "Andhra Pradesh",
+      "district": "Chittoor",
+      "locality": "Madanapalle",
+      "lat": 13.5561,
+      "lng": 78.501,
+      "areaAcres": 2.2,
+      "soilType": "red_loamy",
+      "irrigationType": "drip",
+      "season": "rabi",
+      "cropName": "Tomato",
+      "growthStage": "vegetative",
+      "symptoms": ["wilting", "root_rot"],
+      "language": "en"
+    },
+    "expect": {
+      "citationDocIds": ["doc-general-root-rot"],
+      "expectExpertFlag": true
+    }
+  }
+]

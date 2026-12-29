@@ -1,0 +1,18 @@
+{
+  "name": "KrishiSahaya AI — Crop Advisory Assistant",
+  "short_name": "KrishiSahaya",
+  "description": "RAG-grounded AI crop advisory, IPM safety guardrails, and offline-ready regional farm planning.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f6f1",
+  "theme_color": "#163c2e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
